@@ -35,6 +35,15 @@
       "skills": [
         "./skills/interactive-architecture-storytelling"
       ]
+    },
+    {
+      "name": "interactive-story-deck",
+      "description": "Collection of skills for creating interactive story decks ",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/interactive-story-deck"
+      ]
     }
   ]
 }
