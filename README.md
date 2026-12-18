@@ -8,13 +8,18 @@ API CoE plugins give Copilot the ability to create, brand and present Uniper pre
 
 ```
 .github/plugin/
-  marketplace.json              # Plugin registry manifest
+  marketplace.json              # Plugin registry manifest (GitHub Copilot)
+.claude-plugin/
+  marketplace.json              # Plugin registry manifest (Claude Code)
 docs/                           # Repository-level documentation assets
   images/                       # Screenshots and diagrams used in READMEs
-plugins/                        # GitHub Copilot plugins developed by the API CoE
+plugins/                        # Plugins developed by the API CoE
   uniper-presentations-skill/
     .github/plugin/
-      plugin.json                 # Plugin metadata
+      plugin.json               # Plugin metadata (GitHub Copilot)
+    .claude-plugin/
+      plugin.json               # Plugin metadata (Claude Code)
+    plugin.json
     skills/                     # Skill definitions
       interactive-story-deck/
       interactive-architecture-storytelling/
@@ -23,13 +28,19 @@ plugins/                        # GitHub Copilot plugins developed by the API Co
       mermaid-styling/
     references/                 # Reference definitions
     README.md                   # Documentation
+    RECIPES.md                  # Example prompts
     LICENSE                     # License
 ```
 
 ## Prerequisites
 
-The [GitHub Copilot CLI](https://docs.github.com/en/copilot/github-copilot-in-the-cli/about-github-copilot-in-the-cli) is required to add marketplaces and install plugins using the `copilot` CLI commands below.
+### GitHub Copilot
 
+The [GitHub Copilot CLI](https://docs.github.com/en/copilot/github-copilot-in-the-cli/about-github-copilot-in-the-cli) is required to add marketplaces and install plugins using the `copilot` CLI commands below. Alternatively, use GitHub Copilot Chat in VS Code with its plugin manager.
+
+### Claude
+
+[Claude Code](https://docs.claude.com/en/docs/claude-code) is required to add marketplaces and install plugins using the `claude` CLI or `/plugin` commands below.
 ## Adding this Marketplace
 
 Register the Uniper APIM marketplace with GitHub Copilot:
@@ -58,6 +69,12 @@ copilot plugin marketplace add <marketplace-repository-url>
   - Click **OK**
 
 ![Add Marketplace](docs/images/copilot-marketplace-add.png) <!-- placeholder: screenshot not yet added -->
+
+#### Using Claude Code
+
+```
+/plugin marketplace add <marketplace-repository-url>
+```
 
 ## Available Plugins
 
@@ -100,6 +117,12 @@ copilot plugin install uniper-presentations-skill@uniper-apim-marketplace
   - Click **Install** on the `uniper-presentations-skill` plugin
 
 ![Plugin Search and Install](docs/images/copilot-plugin-search-install.png) <!-- placeholder: screenshot not yet added -->
+
+#### Or Using Claude Code
+
+```
+/plugin install uniper-presentations-skill@uniper-apim-marketplace
+```
 
 See the [plugin README](./plugins/uniper-presentations-skill/README.md) for full documentation.
 
