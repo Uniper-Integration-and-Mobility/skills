@@ -1,0 +1,26 @@
+{
+  "name": "uniper-presentations-skill",
+  "description": "Manage and present Uniper presentations efficiently within GitHub Copilot.",
+  "version": "1.1.0",
+  "author": {
+    "name": "API CoE",
+    "email": "apim@uniper.energy"
+  },
+  "skills": [
+    "./skills/"
+  ],
+  "license": "MIT",
+  "keywords": [
+    "uniper",
+    "presentations",
+    "interactive-deck",
+    "storytelling",
+    "architecture",
+    "diagrams",
+    "mermaid",
+    "branding",
+    "html",
+    "powerpoint",
+    "pdf"
+  ]
+}

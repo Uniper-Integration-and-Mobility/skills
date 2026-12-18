@@ -9,6 +9,8 @@ description: Create source-grounded interactive HTML presentations or GitHub Pag
 Turn technical source material into a polished, reusable HTML experience that helps both technical and business audiences understand:
 
 - the original problem;
+
+
 - what changes and why;
 - how the architecture works;
 - who or what performs each step;

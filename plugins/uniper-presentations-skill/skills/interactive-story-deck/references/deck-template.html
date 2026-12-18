@@ -1,209 +1,3 @@
----
-name: "interactive-story-deck"
-description: "Build an interactive, single-file HTML presentation with comic-style story scenes, layered clickable SVG architecture views, bottom slide navigation, smooth transitions, theme presets and a pop-out presenter-notes window."
----
- 
-# Interactive story deck
- 
-Builds a **single self-contained HTML presentation** for technical and semi-technical audiences. The deck tells a story through professional comic-style scenes, explains systems with layered, clickable SVG architecture views, and gives the presenter a pop-out notes window.
- 
-The deck is **brand-neutral**. Style comes from built-in theme presets. If the user asks for a corporate brand, apply that brand's own skill on top. This skill never adds logos, taglines or brand colours of its own.
- 
-## When to use
- 
-- "Make an interactive presentation / deck / walkthrough about X" when the output should be HTML.
-- Architecture explainers, workshop decks, modernisation stories, before/after comparisons, onboarding talks.
-- Do **not** use it when the user names PowerPoint/.pptx, or when a slide-deck artifact type is the better fit and the user has not asked for HTML.
- 
-## 1. Before building: settle these
- 
-Ask only what the request and source material do not already answer:
- 
-1. **Audience and objective**: who is in the room, and what should they understand or decide afterwards?
-2. **Story**: the challenge, why it matters, how it works, what changes, next steps.
-3. **Source material**: documents, diagrams, IaC, repos or screenshots. Treat them as evidence. Never invent architecture, deployment status, approvals or outcomes.
-4. **Length**: number of slides, or the talk duration (roughly 1–2 minutes per slide).
-5. **Theme preset**: `slate` (default), `ocean` or `graphite`.
-6. **Images**: any photos, screenshots or diagrams to include. These are always embedded (see section 8).
- 
-If nobody can answer, take the most reasonable reading, state it at the top of your reply, and build.
- 
-## 2. Deck structure (story arc)
- 
-Use 6–15 slides. A typical arc:
- 
-| # | Slide | Typical component |
-|---|-------|-------------------|
-| 1 | Title | Big headline, one-line promise, a small drawn-in SVG motif |
-| 2 | Agenda (optional, for 10+ slides) | Clickable list that jumps to slides |
-| 3 | The challenge | **Comic scene**, 3 panels |
-| 4 | Why it matters | Cards with impact (cost, risk, time) |
-| 5 | Current state | **Layered architecture**, "before" |
-| 6 | How it works | Step-through flow or clickable SVG |
-| 7 | Target state | **Layered architecture**, "after" |
-| 8 | Controls and boundaries | Security view of the architecture, trust boundaries |
-| 9 | Evidence: what is real | Status cards (Implemented / Proposed / Optional) |
-| 10 | Next steps / summary | 3–6 takeaways |
- 
-Each slide has **one idea**, stated in its headline as a full sentence ("Every team builds its own front door", not "Problem").
- 
-## 3. Shell: fixed 16:9 stage (keep as-is)
- 
-- Every slide is authored on a **1600 × 900 px** stage that `fit()` scales to fill the window edge to edge, with no border, shadow or margin. The page background matches the slide surface, so any letterbox space is invisible. Slides never scroll. If content does not fit, split the slide; never shrink text below 15px.
-- Slide padding is 56px top/bottom and 72px left/right. Keep content inside it.
-- Each slide is `<section class="slide" data-title="Short name">`. `data-title` feeds the navigation chips, so keep it to 1–3 words.
-- Deep links use `#N` (1-based).
-- **Full screen**: **F** or the **⛶** button toggles browser full screen. In full screen the stage takes the whole screen and the navigation bar slides away after 2.5 seconds without mouse movement, then returns when the mouse moves.
- 
-## 4. Navigation (bottom bar)
- 
-The bottom bar is dark (`--bar`) and holds, left to right:
- 
-- a **‹** button;
-- **numbered chips** (`01 Title`, `02 The challenge` …), with the current slide filled in `--accent`. Below 1100px wide the chips show numbers only, except the current one;
-- the **count** (`3 / 10`);
-- a **›** button;
-- a **Notes** button, a **⛶** full-screen button and a **PDF** button;
-- a thin **progress line** along the bar's top edge.
- 
-Keyboard: ← → / PageUp PageDown / Space, Home/End, **N** opens the notes, **F** toggles full screen. Touch: swipe left or right.
- 
-## 5. Transitions
- 
-- **Slide change**: the old slide fades out and the new one fades in (0.45s opacity crossfade).
-- **Entrance**: tag each block `class="a"` with `style="--d:N"` (N = 0, 1, 2 …) and it rises in, staggered by 110ms per step. `a l` slides in from the left, and `a f` just fades.
-- **Line drawing**: give an SVG `path` `class="draw" pathLength="1" style="--d:N"` and it draws itself in like a pen stroke. Use it for connectors and motifs.
-- Keep it to one orchestrated moment per slide. No bouncing, spinning or parallax.
-- `prefers-reduced-motion` turns all motion off. Keep that block.
- 
-## 6. Comic-style scenes
- 
-Comics simplify a story. They must look **illustrated and professional**, like a modern explainer comic, never like stick figures and never childish.
- 
-**Panel look (built into the CSS):** thick ink borders (4px, `#1B2430`), a hard offset shadow (`6px 6px 0`), pale yellow uppercase **caption boxes** (`.cap`) bottom-left, and bold lettered **speech bubbles** with a pointed tail (`.bubble`, `.bubble r` for a tail on the right). **Thought bubbles** (`.bubble think`) trail off in circles.
- 
-**Every panel is a full scene, never a figure on a blank background.** Build it in layers inside `<svg class="scene" viewBox="0 0 460 540" preserveAspectRatio="xMidYMax slice">`:
- 
-1. **Background**: wall fill `var(--panel)` plus a halftone overlay (`fill="url(#ht-lite)"`, or `url(#ht)` at 0.5 opacity for tension). Add speed lines (white radial strokes) behind a character for drama.
-2. **Setting**: a floor band with an ink line, plus at least one location prop (`#window`, a desk, `#rack`, a whiteboard with sticky notes).
-3. **Character**: one of the actor symbols, about 180–200 wide × 340–375 tall, standing on the floor line or behind a desk.
-4. **Foreground props** that tell the story: `#monitor` with a chart, `#mug`, tangled cables, a tablet, a "!!" burst star.
- 
-**Actor symbols** (viewBox 160 × 300; the jacket takes `style="color:var(--accent)"` on the `<use>`). Each has inked outlines, skin shading, halftone shading on one side of the jacket, hair, eyebrows and a facial expression:
- 
-| Symbol | Pose and expression | Typical role |
-|---|---|---|
-| `#actor-presenter` | Arm raised pointing, smiling | Business user, product owner, narrator |
-| `#actor-engineer` | Glasses, hand on head, holding a tablet, worried, sweat drop | Developer, operator, platform engineer |
-| `#actor-manager` | Grey hair, tie, hand on chin, looking up thinking | Manager, decision maker, auditor |
- 
-**Prop symbols:** `#monitor` (dashboard in theme colours), `#mug`, `#rack` (server rack with status LEDs), `#window`, and the halftone patterns `#ht` and `#ht-lite`.
- 
-To add a new actor or pose, copy an actor symbol and change only the arm paths (each arm is two strokes of the same path: ink at 26px, then `currentColor` at 20px with round caps), the hand circle position, and the eyebrow and mouth paths. Keep the 3px ink outline, so every character matches.
- 
-**Story rules:**
- 
-- Use 3 panels per slide (sometimes 2 or 4), reading left to right as cause → consequence → tension. The next slide resolves the tension.
-- Keep each role's jacket colour the same across the deck (for example accent = business user, accent-2 = engineer or AI agent, muted = management).
-- Keep bubbles to at most 12 words of real dialogue, not marketing lines. Place them in the top third, clear of faces, with the tail pointing at the speaker's head.
-- No caricatures of real people, no brand mascots or copyrighted characters, no emoji.
- 
-## 7. Layered architecture views and clickable SVG
- 
-Use progressive disclosure: **one diagram, several views**, rather than one overloaded picture.
- 
-- Tabs (`role="tab" data-view="…"`) switch views. Default views are `exec`, `logical`, `platform` and `security`, and you can add `delivery` or `evidence` when the source supports them.
-- Every SVG element that belongs to only some views carries `data-views="exec logical …"`. Elements outside the current view dim to 12% opacity, so the audience still sees the shape.
-- Draw horizontal **layer bands** (Consumers / Gateway / Services / Data, or whatever fits), each with its name top-left in small caps.
-- Each **clickable node** is a `<g class="node" data-k="key" tabindex="0" role="button" aria-label="…">` holding a `rect` and `text`. Clicking it, or pressing Enter/Space, highlights the node and fills the **deep-dive panel** from the `DEEP` object in the script: title, plain-language description, and a **status tag**.
-- Diagram rules:
-  - Inline SVG only (sharp at any zoom). Never use a raster screenshot as the only architecture diagram.
-  - Keep labels inside their boxes. Size boxes for the longest label (about 10px per character at 18px).
-  - Use orthogonal connectors that leave and enter the middle of box edges, never cross a box, and point in the meaningful direction.
-  - Solid `--accent` lines are request/data flow, dashed `--accent-2` lines are control flow, and dashed `--warn` rectangles are trust boundaries. Always include the small **legend**.
-  - Never draw subscriptions or resource groups as network boundaries.
- 
-### Honesty labels
- 
-Every architecture node, card or claim that might be mistaken for fact carries one status: **Implemented** (`tag ok`), **Proposed** (`tag prop`) or **Optional** (`tag opt`). Add **Not verified** as a further tag if needed. Never imply that config proves a deployment, or that an AI-generated proposal is an accepted decision.
- 
-## 8. Images: always embedded (single file)
- 
-The deliverable is **one .html file with no external references**.
- 
-- Embed every image as a `data:` URI (`<img src="data:image/jpeg;base64,…">`, or a CSS `url(data:…)`).
-- Resize first. Keep photos at most 1600px wide at JPEG quality around 82, and logos or icons as PNG at 2× their displayed size. Keep the whole file under about 5 MB.
-- Use system font stacks (as the template does). No web-font links, no CDN scripts.
-- After building, run the embedding and check script:
- 
-```python
-# embed.py: python3 embed.py deck.html  → inlines local images, then fails if anything external remains
-import base64, mimetypes, re, sys, pathlib
-p = pathlib.Path(sys.argv[1]); s = p.read_text(encoding="utf-8"); base = p.parent
-def inline(m):
-    ref = m.group(2)
-    if ref.startswith(("data:", "#")): return m.group(0)
-    f = (base / ref).resolve()
-    if not f.exists(): return m.group(0)
-    mime = mimetypes.guess_type(f.name)[0] or "application/octet-stream"
-    return m.group(1) + "data:%s;base64,%s" % (mime, base64.b64encode(f.read_bytes()).decode()) + m.group(3)
-s = re.sub(r'(src=")([^"]+)(")', inline, s)
-s = re.sub(r"(url\(['\"]?)([^)'\"]+)(['\"]?\))", inline, s)
-p.write_text(s, encoding="utf-8")
-ext = re.findall(r'(?:src|href)="(https?:|//)[^"]*"|url\((?:https?:|//)', s)
-print("external references left:", len(ext)); sys.exit(1 if ext else 0)
-```
- 
-## 9. Presenter notes (pop-out window)
- 
-- Each slide ends with notes, which the audience never sees:
- 
-```html
-<aside class="notes">
-  <div class="say">What to say on this slide, in the presenter's voice. 2–4 sentences, including any click cues ("Click the gateway, then switch to Security").</div>
-  <ul class="ifasked"><li><b>Likely question?</b> Short, honest answer.</li></ul>
-</aside>
-```
- 
-- **N** or the **Notes** button opens a separate **pop-out window** (`window.open`). It shows the slide position, slide title, the "say this" text in large type, the **If asked** answers, and the next slide's title. Its ‹ › buttons and arrow keys drive the main deck, and it updates on every slide change. Drag it to the presenter's screen while the deck is on the projector.
-- If the browser blocks pop-ups, the same notes open in an in-page drawer instead.
-- Tell the user: **present from the downloaded .html file** opened in a browser. Pop-out windows and printing are blocked inside hosted previews such as claude.ai artifacts, where the drawer fallback appears instead.
- 
-## 10. Theme presets (style, no branding)
- 
-- Set with `<html data-preset="slate|ocean|graphite">`. Each preset defines the same tokens: `--page --surface --panel --ink --muted --line --accent --accent-soft --accent-2 --accent-2-soft --bar --bar-ink --ok --warn`.
-- Use tokens everywhere, including inside SVG (`fill="var(--accent)"`), so switching the preset re-themes the whole deck.
-- To add a preset, copy a preset block and change its values. Keep text contrast at least 4.5:1, and `--accent` must read on both white and `--bar`.
-- Typography: one sans stack, with headlines 44–72px bold, a lead of 22px, body text 17–20px, and labels at least 13px. Eyebrows are small uppercase, letter-spaced, in `--accent`.
- 
-## 11. Print / Save as PDF
- 
-The **PDF** button calls `window.print()`. The print stylesheet puts one slide per 16 × 9 in page, shows every animated element in its final state, and hides the navigation, notes and drawer. Tell the user to choose "Save as PDF" and turn on "Background graphics".
- 
-## 12. Build steps
- 
-1. Settle section 1, then outline the story (section 2) as a list of slide titles and one-line ideas, and share it if the user is present.
-2. Copy the **template** below verbatim and keep the whole shell (CSS sections 1–6 and the script). Replace the four sample slides with real ones, built from the components.
-3. Fill the `DEEP` object with one entry per clickable node, each with a status.
-4. Write presenter notes for **every** slide.
-5. Embed images and run `embed.py` (section 8).
-6. **Validate** with Playwright (section 13), then deliver the .html file, and publish it as an artifact if the user wants a link.
- 
-## 13. Validation (before calling it done)
- 
-Run a short Playwright script, navigating with `deck.go(i)` (a hash-only `goto` does not reload the page):
- 
-- For every slide, call `deck.go(i)`, wait about 1.8s, screenshot it at 1440×860, and look at each screenshot. Check that text stays inside boxes, connectors don't cross boxes or labels, bubbles don't cover faces, and nothing is clipped at the stage edge.
-- Click every tab and every `.node`, and check that the deep panel fills.
-- Press `n`, catch the popup (`page.expect_popup()`), press → in the main page and check that the popup's `#pos` updates, then click the popup's ‹ and check that the main deck moves.
-- Check for no console errors, no duplicate `id`s, and `embed.py` reporting 0 external references.
-- Run `page.emulate_media(media="print")` and `page.pdf(width="16in", height="9in", print_background=True)`. The page count must equal the slide count.
- 
-## 14. Template
- 
-Start every deck from this file.
- 
-```html
 <!DOCTYPE html>
 <html lang="en" data-preset="slate">
 <head>
@@ -226,7 +20,7 @@ Start every deck from this file.
   --page:#ECECEE; --panel:#F5F5F6; --ink:#1C1C1E; --muted:#5C5C63; --line:#DCDCE0;
   --accent:#C2410C; --accent-soft:#FBE9DF; --accent-2:#334155; --accent-2-soft:#E6E9EE; --bar:#1C1C1E; --bar-ink:#D4D4D8;
 }
- 
+
 /* ===== 2. SHELL: fixed 1600x900 stage scaled to the window ===== */
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
@@ -238,7 +32,7 @@ body.fs .viewport{bottom:0}
 body.fs .nav{transition:transform .3s}
 body.fs.idle .nav{transform:translateY(100%)}
 body.fs.idle{cursor:none}
- 
+
 /* ===== 3. BOTTOM NAVIGATION ===== */
 .nav{position:fixed;left:0;right:0;bottom:0;height:56px;z-index:50;background:var(--bar);color:var(--bar-ink);display:flex;align-items:center;gap:8px;padding:0 12px;font-size:13px}
 .nav .prog{position:absolute;left:0;top:0;height:3px;width:0;background:var(--accent);transition:width .4s}
@@ -255,7 +49,7 @@ body.fs.idle{cursor:none}
 .nav button:focus-visible{outline:2px solid #fff;outline-offset:1px}
 .nav .num{flex:none;min-width:54px;text-align:center;font-variant-numeric:tabular-nums}
 @media (max-width:1100px){.nav .chips button .t{display:none}.nav .chips button[aria-current="true"] .t{display:inline}}
- 
+
 /* ===== 4. TRANSITIONS ===== */
 .slide{position:absolute;inset:0;padding:56px 72px;opacity:0;visibility:hidden;transition:opacity .45s,visibility 0s .45s}
 .slide.active{opacity:1;visibility:visible;transition:opacity .45s;z-index:2}
@@ -274,7 +68,7 @@ body.fs.idle{cursor:none}
   .a,.slide.active .a{opacity:1;animation:none}
   .draw,.slide.active .draw{stroke-dashoffset:0;animation:none}
 }
- 
+
 /* ===== 5. TYPE + COMPONENTS ===== */
 .eyebrow{font-size:14px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent)}
 h1{font-size:72px;line-height:1.05;margin:14px 0 0;letter-spacing:-.5px}
@@ -286,7 +80,7 @@ h2{font-size:44px;line-height:1.1;margin:10px 0 0;letter-spacing:-.3px}
 .tag.ok{background:#E2F2EA;color:var(--ok)} .tag.prop{background:var(--accent-soft);color:var(--accent)} .tag.opt{background:var(--accent-2-soft);color:var(--accent-2)}
 pre.code{margin:0;background:var(--bar);color:#E6EDF7;border-radius:12px;padding:16px 20px;font:15px/1.55 var(--mono);white-space:pre}
 .foot{position:absolute;left:72px;right:72px;bottom:28px;display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
- 
+
 /* Comic scene: inked panels, halftone shading, speech/thought bubbles, caption boxes */
 .comic{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:30px}
 .panel{position:relative;height:560px;background:var(--panel);border:4px solid #1B2430;border-radius:6px;overflow:hidden;box-shadow:6px 6px 0 #1B2430}
@@ -298,7 +92,7 @@ pre.code{margin:0;background:var(--bar);color:#E6EDF7;border-radius:12px;padding
 .bubble.think{font-weight:600;font-style:italic;border-radius:40px}
 .bubble.think::after{left:auto;right:-14px;bottom:-12px;width:18px;height:18px;border:3px solid #1B2430;border-radius:50%;background:#fff}
 .bubble.think::before{content:"";position:absolute;right:-32px;bottom:-30px;width:10px;height:10px;border:2.5px solid #1B2430;border-radius:50%;background:#fff}
- 
+
 /* Layered architecture: tabs, clickable nodes, deep-dive */
 .tabs{display:flex;gap:6px;margin-top:22px}
 .tabs button{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 16px;font:600 15px var(--font);cursor:pointer}
@@ -319,12 +113,12 @@ pre.code{margin:0;background:var(--bar);color:#E6EDF7;border-radius:12px;padding
 .legend{display:flex;gap:18px;font-size:13px;color:var(--muted);margin-top:8px}
 .legend i{display:inline-block;width:26px;height:0;border-top:2.5px solid var(--accent);vertical-align:middle;margin-right:6px}
 .legend i.ctl{border-top-style:dashed;border-color:var(--accent-2)}
- 
+
 /* In-page notes drawer (fallback when the pop-out is blocked) */
 .drawer{position:fixed;right:12px;bottom:68px;width:min(460px,calc(100vw - 24px));max-height:60vh;overflow:auto;z-index:60;background:var(--surface);color:var(--ink);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.3);padding:18px 20px;font-size:15px}
 .drawer h4{margin:0 0 6px;color:var(--accent)}
 .notes{display:none}
- 
+
 /* ===== 6. PRINT: one slide per landscape page, controls hidden ===== */
 @media print{
   @page{size:16in 9in;margin:0}
@@ -344,7 +138,7 @@ pre.code{margin:0;background:var(--bar);color:#E6EDF7;border-radius:12px;padding
     <!-- Halftone dots for comic shading: fill="url(#ht)" -->
     <pattern id="ht" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.6" fill="#1B2430" opacity=".28"/></pattern>
     <pattern id="ht-lite" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.4" fill="#1B2430" opacity=".1"/></pattern>
- 
+
     <!-- ACTORS (viewBox 160x300, jacket = currentColor: set style="color:…" on <use>) -->
     <!-- Presenter: long hair, blazer, arm raised pointing -->
     <symbol id="actor-presenter" viewBox="0 0 160 300">
@@ -370,7 +164,7 @@ pre.code{margin:0;background:var(--bar);color:#E6EDF7;border-radius:12px;padding
       <path d="M69 78Q80 88 91 78" fill="#fff" stroke="#1B2430" stroke-width="2.5" stroke-linejoin="round"/>
       <circle cx="62" cy="72" r="5" fill="#E88B7A" opacity=".35"/><circle cx="98" cy="72" r="5" fill="#E88B7A" opacity=".35"/>
     </symbol>
- 
+
     <!-- Engineer: short hair, glasses, worried, hand on head, holding a tablet -->
     <symbol id="actor-engineer" viewBox="0 0 160 300">
       <rect x="70" y="86" width="20" height="24" fill="#E8BE9C" stroke="#1B2430" stroke-width="3"/>
@@ -397,7 +191,7 @@ pre.code{margin:0;background:var(--bar);color:#E6EDF7;border-radius:12px;padding
       <path d="M69 82Q74 77 80 82Q86 87 91 82" fill="none" stroke="#1B2430" stroke-width="2.5" stroke-linecap="round"/>
       <path d="M44 34Q38 46 44 50Q50 46 44 34Z" fill="#9FD3F5" stroke="#1B2430" stroke-width="2"/>
     </symbol>
- 
+
     <!-- Manager: grey hair, tie, hand on chin, looking up thinking -->
     <symbol id="actor-manager" viewBox="0 0 160 300">
       <rect x="70" y="86" width="20" height="24" fill="#F0CDB0" stroke="#1B2430" stroke-width="3"/>
@@ -419,7 +213,7 @@ pre.code{margin:0;background:var(--bar);color:#E6EDF7;border-radius:12px;padding
       <path d="M72 82H88" stroke="#1B2430" stroke-width="2.5" stroke-linecap="round"/>
       <circle cx="96" cy="98" r="11" fill="#F0CDB0" stroke="#1B2430" stroke-width="3"/>
     </symbol>
- 
+
     <!-- PROPS -->
     <symbol id="monitor" viewBox="0 0 160 130">
       <rect x="4" y="4" width="152" height="96" rx="8" fill="#1B2430"/>
@@ -450,9 +244,9 @@ pre.code{margin:0;background:var(--bar);color:#E6EDF7;border-radius:12px;padding
     <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
   </defs>
 </svg>
- 
+
 <div class="viewport" id="vp"><div class="stage" id="stage">
- 
+
 <!-- ===================== SLIDE: TITLE ===================== -->
 <section class="slide" data-title="Title">
   <div class="eyebrow a" style="--d:0">Workshop · Architecture story</div>
@@ -468,13 +262,13 @@ pre.code{margin:0;background:var(--bar);color:#E6EDF7;border-radius:12px;padding
     <ul class="ifasked"><li><b>Is this live?</b> The flow shown is the proposed design; slide 4 marks what is implemented.</li></ul>
   </aside>
 </section>
- 
+
 <!-- ===================== SLIDE: COMIC SCENE ===================== -->
 <section class="slide" data-title="The challenge">
   <div class="eyebrow a" style="--d:0">Scene 1 · The challenge</div>
   <h2 class="a" style="--d:1">Every team builds its own front door</h2>
   <div class="comic">
- 
+
     <!-- Panel 1: office, presenter at her desk -->
     <div class="panel a" style="--d:2">
       <svg class="scene" viewBox="0 0 460 540" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -490,7 +284,7 @@ pre.code{margin:0;background:var(--bar);color:#E6EDF7;border-radius:12px;padding
       <div class="bubble" style="left:22px;top:22px">We need plant data by Friday!</div>
       <div class="cap">1 · A new app needs data</div>
     </div>
- 
+
     <!-- Panel 2: server room, tangled point-to-point links -->
     <div class="panel a" style="--d:3">
       <svg class="scene" viewBox="0 0 460 540" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -514,7 +308,7 @@ pre.code{margin:0;background:var(--bar);color:#E6EDF7;border-radius:12px;padding
       <div class="bubble r" style="right:18px;top:22px;max-width:230px">That's the fourth custom link this month.</div>
       <div class="cap">2 · Links multiply</div>
     </div>
- 
+
     <!-- Panel 3: manager in front of a board of unknowns -->
     <div class="panel a" style="--d:4">
       <svg class="scene" viewBox="0 0 460 540" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -538,14 +332,14 @@ pre.code{margin:0;background:var(--bar);color:#E6EDF7;border-radius:12px;padding
       <div class="bubble think" style="left:20px;top:262px;max-width:210px">Who has access to what? Nobody can say.</div>
       <div class="cap">3 · Nobody sees the whole picture</div>
     </div>
- 
+
   </div>
   <aside class="notes">
     <div class="say">Let the panels land one by one. Ask the room: who recognises panel two?</div>
     <ul class="ifasked"><li><b>Are these real teams?</b> No, it is a composite of patterns we see.</li></ul>
   </aside>
 </section>
- 
+
 <!-- ===================== SLIDE: LAYERED ARCHITECTURE ===================== -->
 <section class="slide" data-title="Architecture" id="s-arch">
   <div class="eyebrow a" style="--d:0">Layered view</div>
@@ -605,7 +399,7 @@ pre.code{margin:0;background:var(--bar);color:#E6EDF7;border-radius:12px;padding
     <ul class="ifasked"><li><b>Why is the database not on Executive?</b> Executives care about the outcome; the data store appears from the Logical view down.</li></ul>
   </aside>
 </section>
- 
+
 <!-- ===================== SLIDE: STATUS / EVIDENCE ===================== -->
 <section class="slide" data-title="What is real">
   <div class="eyebrow a" style="--d:0">Evidence</div>
@@ -621,9 +415,9 @@ pre.code{margin:0;background:var(--bar);color:#E6EDF7;border-radius:12px;padding
     <ul class="ifasked"><li><b>When will the proposed part land?</b> Give the roadmap date, or say it is not yet scheduled.</li></ul>
   </aside>
 </section>
- 
+
 </div></div>
- 
+
 <nav class="nav" aria-label="Slides">
   <div class="prog" id="prog"></div>
   <button class="round" id="prev" aria-label="Previous slide">‹</button>
@@ -635,7 +429,7 @@ pre.code{margin:0;background:var(--bar);color:#E6EDF7;border-radius:12px;padding
   <button class="pill" id="printBtn" aria-label="Print or save as PDF">PDF</button>
 </nav>
 <div class="drawer" id="drawer" hidden></div>
- 
+
 <script>
 (function(){
   /* ---------- Deep-dive content for clickable nodes ---------- */
@@ -648,22 +442,22 @@ pre.code{margin:0;background:var(--bar);color:#E6EDF7;border-radius:12px;padding
     db:{t:'Database',s:'prop',d:'Accessed only by the order service, using a managed identity rather than a password.'}
   };
   var STATUS={ok:['ok','Implemented'],prop:['prop','Proposed'],opt:['opt','Optional']};
- 
+
   var slides=[].slice.call(document.querySelectorAll('.slide'));
   var stage=document.getElementById('stage'),vp=document.getElementById('vp');
   var cur=-1,pop=null;
- 
+
   /* ---------- scale the 1600x900 stage ---------- */
   function fit(){var w=vp.clientWidth,h=vp.clientHeight,p=0,s=Math.min((w-2*p)/1600,(h-2*p)/900);
     stage.style.transform='translate('+((w-1600*s)/2)+'px,'+((h-900*s)/2)+'px) scale('+s+')';}
   addEventListener('resize',fit);fit();
- 
+
   /* ---------- chips ---------- */
   var box=document.getElementById('chips');
   var chips=slides.map(function(s,i){var b=document.createElement('button');
     b.innerHTML='<b>'+String(i+1).padStart(2,'0')+'</b><span class="t">'+s.dataset.title+'</span>';
     b.setAttribute('aria-label','Slide '+(i+1)+': '+s.dataset.title);b.onclick=function(){go(i)};box.appendChild(b);return b;});
- 
+
   /* ---------- presenter notes (pop-out window, drawer fallback) ---------- */
   function notesHTML(i){var n=slides[i].querySelector('.notes');if(!n)return{say:'<i>No notes for this slide.</i>',ask:''};
     var say=n.querySelector('.say'),ask=n.querySelector('.ifasked');return{say:say?say.innerHTML:'',ask:ask?ask.outerHTML:''};}
@@ -700,7 +494,7 @@ pre.code{margin:0;background:var(--bar);color:#E6EDF7;border-radius:12px;padding
     renderNotes();
   }
   addEventListener('beforeunload',function(){if(pop&&!pop.closed)pop.close()});
- 
+
   /* ---------- go to slide ---------- */
   function go(i){i=Math.max(0,Math.min(slides.length-1,i));if(i===cur)return;
     if(cur>=0)slides[cur].classList.remove('active');
@@ -713,7 +507,7 @@ pre.code{margin:0;background:var(--bar);color:#E6EDF7;border-radius:12px;padding
     renderNotes();
   }
   window.deck={go:go};
- 
+
   /* ---------- controls ---------- */
   document.getElementById('prev').onclick=function(){go(cur-1)};
   document.getElementById('next').onclick=function(){go(cur+1)};
@@ -739,7 +533,7 @@ pre.code{margin:0;background:var(--bar);color:#E6EDF7;border-radius:12px;padding
   var tx=null;
   vp.addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});
   vp.addEventListener('touchend',function(e){if(tx===null)return;var dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)go(cur+(dx<0?1:-1));tx=null});
- 
+
   /* ---------- layered architecture: tabs + clickable nodes ---------- */
   document.querySelectorAll('.arch').forEach(function(arch){
     var sec=arch.closest('.slide'),svg=arch.querySelector('svg'),deep=arch.querySelector('.deep');
@@ -757,10 +551,9 @@ pre.code{margin:0;background:var(--bar);color:#E6EDF7;border-radius:12px;padding
     });
     setView('exec');pick('gw');
   });
- 
+
   var h=parseInt(location.hash.slice(1),10);go(isNaN(h)?0:h-1);
 })();
 </script>
 </body>
 </html>
-```

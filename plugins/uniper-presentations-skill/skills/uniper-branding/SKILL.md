@@ -25,12 +25,14 @@ Use this skill whenever a deliverable is for Uniper or carries the Uniper name. 
 
 ### 1.2 Logo
 - **Never redraw, recolour, trace, or recreate the logo** in SVG, CSS, shapes or text.
-  Always use the official files from the Uniper media library:
-  - `Uniper_Logo_Office_CO.png` – Uniper Blue logo, for white or light backgrounds (Office and web)
-  - `Uniper_Logo_Office_White.png` – white logo, for Uniper Blue or dark, calm backgrounds
-  - `Uniper_Logo_Office_Black.png` – black-and-white use only
-  - Use `.ai/.eps` (4C, SC, White) only for professional print.
-- If no logo file has been supplied, **ask for it**. If you can't ask, leave a clearly
+  Always use the official files bundled with this skill in `assets/logo/` (relative to this
+  `SKILL.md`, i.e. `skills/uniper-branding/assets/logo/`), or from the Uniper media library:
+  - `assets/logo/Uniper_Logo_Office_CO.png` – Uniper Blue logo, for white or light backgrounds (Office and web)
+  - `assets/logo/Uniper_Logo_White.png` – white logo, for Uniper Blue or dark, calm backgrounds
+  - Black-and-white logo: not bundled; get it from the Uniper media library if needed.
+  - Use `.ai/.eps` (4C, SC, White) only for professional print (media library).
+  - Embed the PNG files directly (for HTML, as base64 data URIs so the output stays self-contained).
+- If the bundled logo files are missing and none has been supplied, **ask for it**. If you can't ask, leave a clearly
   labelled placeholder box ("Uniper logo – insert official file"). Don't invent a logo.
 - Approved logo colours: Uniper Blue, white, black, grey (grey only for things like condolence letters).
 - Clear space: the height of the "u" above and below, the width of the "u" on the left and
